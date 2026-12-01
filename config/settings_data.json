@@ -702,34 +702,14 @@
           "spinner_link": ""
         }
       },
-      "custom_content_GdAVpq": {
-        "type": "custom-content",
-        "blocks": {
-          "text_cKdmCW": {
-            "type": "text",
-            "settings": {
-              "title": "GROWING PRETTY, ONE SEASON AT A TIME",
-              "text": "<p>adophies is forever growing,evolving, amd finding new ways to bring pretty into your world.</p>",
-              "width": "50%",
-              "alignment": "center",
-              "align_text": "left"
-            }
-          },
-          "image_hEC86M": {
-            "type": "image",
-            "settings": {
-              "width": "50%",
-              "alignment": "center"
-            }
-          }
-        },
-        "block_order": [
-          "text_cKdmCW",
-          "image_hEC86M"
-        ],
-        "name": "Custom content",
+      "growing_pretty_main": {
+        "type": "growing-pretty",
         "settings": {
-          "title": "Custom content"
+          "eyebrow": "",
+          "title": "GROWING PRETTY, ONE SEASON AT A TIME",
+          "text": "Adophies is forever growing, evolving, and finding new ways to bring pretty into your world.",
+          "cta_label": "",
+          "cta_link": ""
         }
       }
     },
@@ -744,7 +724,7 @@
       "editorial_charm",
       "map_N4kRDY",
       "newsletter_NxrfJT",
-      "custom_content_GdAVpq"
+      "growing_pretty_main"
     ]
   },
   "presets": {

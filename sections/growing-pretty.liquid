@@ -1,0 +1,146 @@
+{% comment %}
+  Adophies — "Growing Pretty" editorial band.
+  Full-bleed image with overlaid headline + body, same visual language as the hero.
+{% endcomment %}
+
+<section class="growing-pretty" data-section-id="{{ section.id }}">
+
+  {%- if section.settings.image -%}
+    <img class="growing-pretty__media"
+         src="{{ section.settings.image | img_url: '2000x' }}"
+         srcset="{{ section.settings.image | img_url: '1200x' }} 1200w,
+                 {{ section.settings.image | img_url: '1600x' }} 1600w,
+                 {{ section.settings.image | img_url: '2000x' }} 2000w"
+         sizes="100vw"
+         alt="{{ section.settings.image.alt | default: section.settings.title | escape }}"
+         loading="lazy">
+  {%- endif -%}
+
+  <div class="growing-pretty__overlay"></div>
+
+  <div class="growing-pretty__content">
+    {%- if section.settings.eyebrow != blank -%}
+      <div class="growing-pretty__eyebrow">{{ section.settings.eyebrow | escape }}</div>
+    {%- endif -%}
+    {%- if section.settings.title != blank -%}
+      <h2 class="growing-pretty__title">{{ section.settings.title }}</h2>
+    {%- endif -%}
+    {%- if section.settings.text != blank -%}
+      <p class="growing-pretty__text">{{ section.settings.text }}</p>
+    {%- endif -%}
+    {%- if section.settings.cta_label != blank and section.settings.cta_link != blank -%}
+      <a href="{{ section.settings.cta_link }}" class="growing-pretty__cta">
+        {{ section.settings.cta_label | escape }}
+        <span class="growing-pretty__cta-arrow">&rarr;</span>
+      </a>
+    {%- endif -%}
+  </div>
+</section>
+
+<style>
+  .growing-pretty {
+    position: relative;
+    height: clamp(380px, 60vh, 600px);
+    overflow: hidden;
+    background: var(--adop-brown, #544541);
+  }
+  .growing-pretty__media {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .growing-pretty__overlay {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 40%, rgba(255,245,240,0.18), transparent 55%),
+                linear-gradient(180deg, rgba(84,69,65,0.10) 0%, rgba(84,69,65,0.55) 100%);
+  }
+  .growing-pretty__content {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 0 6vw;
+    color: #fff;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  .growing-pretty__eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    opacity: 0.85;
+    margin-bottom: 16px;
+  }
+  .growing-pretty__title {
+    font-family: var(--font-stack-header);
+    font-size: clamp(28px, 5vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    margin: 0 0 20px;
+    color: #fff;
+    font-weight: 400;
+  }
+  .growing-pretty__text {
+    font-size: clamp(14px, 1.4vw, 17px);
+    max-width: 540px;
+    color: var(--adop-pink-100, #f5e6df);
+    margin: 0 0 32px;
+    line-height: 1.6;
+    text-shadow: 0 1px 12px rgba(84,69,65,0.45);
+  }
+  .growing-pretty__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 32px;
+    background: var(--adop-gold);
+    color: #fff;
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    border: 1.5px solid var(--adop-gold);
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.3s, color 0.3s;
+  }
+  .growing-pretty__cta:hover {
+    background: var(--adop-pink-100);
+    color: var(--adop-brown);
+    border-color: var(--adop-pink-100);
+  }
+  .growing-pretty__cta-arrow {
+    display: inline-block;
+    transition: transform 0.4s var(--ease-soft, ease);
+  }
+  .growing-pretty__cta:hover .growing-pretty__cta-arrow { transform: translateX(6px); }
+
+  @media (max-width: 749px) {
+    .growing-pretty { height: clamp(320px, 70vh, 500px); }
+    .growing-pretty__title { font-size: clamp(24px, 8vw, 40px); }
+    .growing-pretty__text { font-size: 14px; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Growing Pretty",
+  "settings": [
+    { "type": "image_picker", "id": "image", "label": "Background image" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow text" },
+    { "type": "text", "id": "title", "label": "Title",
+      "default": "GROWING PRETTY, ONE SEASON AT A TIME" },
+    { "type": "textarea", "id": "text", "label": "Body text",
+      "default": "Adophies is forever growing, evolving, and finding new ways to bring pretty into your world." },
+    { "type": "text", "id": "cta_label", "label": "Button text" },
+    { "type": "url", "id": "cta_link", "label": "Button link" }
+  ],
+  "presets": [
+    { "name": "Growing Pretty", "category": "Image" }
+  ]
+}
+{% endschema %}
