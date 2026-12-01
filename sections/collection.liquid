@@ -24,30 +24,90 @@
 
   {%- assign product_limit = section.settings.grid | times: section.settings.rows -%}
 
-  <ul class="grid grid--uniform grid--view-items">
-    {% for product in collection.products limit: product_limit %}
-      <li class="grid__item grid__item--{{section.id}} {{ grid_item_width }}">
-        {% include 'product-card-grid', max_height: max_height, product: product, show_vendor: section.settings.show_vendor %}
-      </li>
-    {% else %}
-
-      {% for i in (1..product_limit) %}
-        <li class="grid__item grid__item--{{section.id}} {{ grid_item_width }}">
-          <div class="grid-view-item product-card">
-            <a class="grid-view-item__link grid-view-item__image-container full-width-link" href="#">
-              <span class="visually-hidden">{{ 'homepage.onboarding.product_title' | t }}</span>
-            </a>
-            <div class="grid-view-item__image-wrapper">
-              {% capture current %}{% cycle 1, 2, 3, 4, 5, 6 %}{% endcapture %}
-              {{ 'product-' | append: current | placeholder_svg_tag: 'placeholder-svg' }}
+  <div class="featured-carousel" data-carousel>
+    <div class="featured-carousel__track">
+      {% for product in collection.products limit: product_limit %}
+        <div class="featured-carousel__slide">
+          {% include 'product-card-grid', max_height: max_height, product: product, show_vendor: section.settings.show_vendor %}
+        </div>
+      {% else %}
+        {% for i in (1..product_limit) %}
+          <div class="featured-carousel__slide">
+            <div class="grid-view-item product-card">
+              <a class="grid-view-item__link grid-view-item__image-container full-width-link" href="#">
+                <span class="visually-hidden">{{ 'homepage.onboarding.product_title' | t }}</span>
+              </a>
+              <div class="grid-view-item__image-wrapper">
+                {% capture current %}{% cycle 1, 2, 3, 4, 5, 6 %}{% endcapture %}
+                {{ 'product-' | append: current | placeholder_svg_tag: 'placeholder-svg' }}
+              </div>
+              <div class="h4 grid-view-item__title" aria-hidden="true">{{ 'homepage.onboarding.product_title' | t }}</div>
+              {% include 'product-price' %}
             </div>
-            <div class="h4 grid-view-item__title" aria-hidden="true">{{ 'homepage.onboarding.product_title' | t }}</div>
-            {% include 'product-price' %}
           </div>
-        </li>
+        {% endfor %}
       {% endfor %}
-    {% endfor %}
-  </ul>
+    </div>
+    <button type="button" class="featured-carousel__btn featured-carousel__btn--prev" aria-label="Previous" data-carousel-prev>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M13 4l-6 6 6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="featured-carousel__btn featured-carousel__btn--next" aria-label="Next" data-carousel-next>
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M7 4l6 6-6 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+
+  <style>
+    .featured-carousel { position: relative; overflow: hidden; }
+    .featured-carousel__track {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 4px 0 20px;
+    }
+    .featured-carousel__track::-webkit-scrollbar { display: none; }
+    .featured-carousel__slide {
+      flex: 0 0 calc((100% - {{ section.settings.grid | minus: 1 | times: 20 }}px) / {{ section.settings.grid }});
+      scroll-snap-align: start;
+      min-width: 180px;
+    }
+    @media (max-width: 749px) {
+      .featured-carousel__slide { flex: 0 0 65%; min-width: 220px; }
+    }
+    .featured-carousel__btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-60%);
+      z-index: 3;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(0,0,0,0.08);
+      border-radius: 50%;
+      width: 40px; height: 40px;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.10);
+      transition: opacity 0.2s;
+      color: var(--adop-brown, #544541);
+    }
+    .featured-carousel__btn:hover { background: #fff; }
+    .featured-carousel__btn--prev { left: 8px; }
+    .featured-carousel__btn--next { right: 8px; }
+  </style>
+
+  <script>
+    (function(){
+      document.querySelectorAll('[data-carousel]').forEach(function(el){
+        var track = el.querySelector('.featured-carousel__track');
+        if (!track) return;
+        var slideW = function(){ var s = track.querySelector('.featured-carousel__slide'); return s ? s.offsetWidth + 20 : 300; };
+        el.querySelector('[data-carousel-prev]').addEventListener('click', function(){ track.scrollBy({left: -slideW(), behavior:'smooth'}); });
+        el.querySelector('[data-carousel-next]').addEventListener('click', function(){ track.scrollBy({left: slideW(), behavior:'smooth'}); });
+      });
+    })();
+  </script>
 
   {% if section.settings.show_view_all %}
     <hr class="hr--invisible" aria-hidden="true" />

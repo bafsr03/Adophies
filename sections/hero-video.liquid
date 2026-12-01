@@ -12,16 +12,27 @@
          data-section-id="{{ section.id }}"
          data-section-type="hero-video">
 
-  {%- assign video_url = 'hero-bg.mp4' | asset_url -%}
-  {%- if section.settings.custom_video_url != blank -%}
-    {%- assign video_url = section.settings.custom_video_url -%}
-  {%- endif -%}
+  {%- if section.settings.hero_image -%}
+    <img class="hero-video__media"
+         src="{{ section.settings.hero_image | img_url: '2000x' }}"
+         srcset="{{ section.settings.hero_image | img_url: '1200x' }} 1200w,
+                 {{ section.settings.hero_image | img_url: '1600x' }} 1600w,
+                 {{ section.settings.hero_image | img_url: '2000x' }} 2000w"
+         sizes="100vw"
+         alt="{{ section.settings.hero_image.alt | default: shop.name | escape }}"
+         loading="eager">
+  {%- else -%}
+    {%- assign video_url = 'hero-bg.mp4' | asset_url -%}
+    {%- if section.settings.custom_video_url != blank -%}
+      {%- assign video_url = section.settings.custom_video_url -%}
+    {%- endif -%}
 
-  <video class="hero-video__media"
-         autoplay muted loop playsinline preload="metadata"
-         {% if section.settings.poster %}poster="{{ section.settings.poster | img_url: '1600x' }}"{% endif %}>
-    <source src="{{ video_url }}" type="video/mp4">
-  </video>
+    <video class="hero-video__media"
+           autoplay muted loop playsinline preload="metadata"
+           {% if section.settings.poster %}poster="{{ section.settings.poster | img_url: '1600x' }}"{% endif %}>
+      <source src="{{ video_url }}" type="video/mp4">
+    </video>
+  {%- endif -%}
 
   <div class="hero-video__overlay"></div>
 
@@ -55,6 +66,8 @@
 {
   "name": "Hero video",
   "settings": [
+    { "type": "image_picker", "id": "hero_image", "label": "Hero image (replaces video)",
+      "info": "Upload a photo to show instead of the video. Leave empty to use the video." },
     { "type": "url", "id": "custom_video_url", "label": "Custom video URL (optional)",
       "info": "Leave empty to use assets/hero-bg.mp4 (already uploaded with the theme)." },
     { "type": "image_picker", "id": "poster", "label": "Poster (still image while video loads)" },
