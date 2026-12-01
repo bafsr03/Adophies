@@ -101,50 +101,42 @@
         var slides = track.querySelectorAll('.featured-carousel__slide');
         if (slides.length < 2) return;
 
-        var autoTimer;
         var gap = 30;
+        var moving = false;
 
         function getSlideW() {
           return slides[0].offsetWidth + gap;
         }
 
         function advance() {
-          var w = getSlideW();
+          if (moving) return;
+          moving = true;
           track.classList.add('is-moving');
-          track.style.transform = 'translateX(-' + w + 'px)';
+          track.style.transform = 'translateX(-' + getSlideW() + 'px)';
         }
-
-        function onDone() {
-          track.classList.remove('is-moving');
-          track.style.transform = '';
-          track.appendChild(track.firstElementChild);
-        }
-
-        track.addEventListener('transitionend', onDone);
 
         function retreat() {
-          var w = getSlideW();
+          if (moving) return;
+          moving = true;
           track.classList.remove('is-moving');
           track.insertBefore(track.lastElementChild, track.firstElementChild);
-          track.style.transform = 'translateX(-' + w + 'px)';
-          /* force reflow then animate back */
+          track.style.transform = 'translateX(-' + getSlideW() + 'px)';
           track.offsetHeight;
           track.classList.add('is-moving');
           track.style.transform = '';
         }
 
-        function resetAuto() {
-          clearInterval(autoTimer);
-          autoTimer = setInterval(advance, 4000);
-        }
+        track.addEventListener('transitionend', function() {
+          track.classList.remove('is-moving');
+          if (track.style.transform && track.style.transform !== 'translateX(0px)') {
+            track.style.transform = '';
+            track.appendChild(track.firstElementChild);
+          }
+          moving = false;
+        });
 
-        el.querySelector('[data-carousel-next]').addEventListener('click', function(){ advance(); resetAuto(); });
-        el.querySelector('[data-carousel-prev]').addEventListener('click', function(){ retreat(); resetAuto(); });
-
-        el.addEventListener('mouseenter', function(){ clearInterval(autoTimer); });
-        el.addEventListener('mouseleave', function(){ resetAuto(); });
-
-        resetAuto();
+        el.querySelector('[data-carousel-next]').addEventListener('click', advance);
+        el.querySelector('[data-carousel-prev]').addEventListener('click', retreat);
       });
     })();
   </script>
