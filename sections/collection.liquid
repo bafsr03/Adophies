@@ -61,22 +61,17 @@
     .featured-carousel__track {
       display: flex;
       gap: 30px;
-      transition: transform 0.6s cubic-bezier(0.25, 0.1, 0.25, 1);
       padding: 10px 0 30px;
     }
+    .featured-carousel__track.is-moving {
+      transition: transform 0.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+    }
     .featured-carousel__slide {
-      flex: 0 0 min(380px, 80vw);
-      transition: opacity 0.4s, transform 0.4s;
-      opacity: 0.4;
-      transform: scale(0.92);
+      flex: 0 0 calc((100% - 60px) / 3);
+      min-width: 240px;
     }
-    .featured-carousel__slide.is-active {
-      opacity: 1;
-      transform: scale(1);
-    }
-    .featured-carousel__slide .product-card,
-    .featured-carousel__slide .grid-view-item {
-      max-width: 100%;
+    @media (max-width: 749px) {
+      .featured-carousel__slide { flex: 0 0 70%; min-width: 240px; }
     }
     .featured-carousel__btn {
       position: absolute;
@@ -96,77 +91,59 @@
     .featured-carousel__btn:hover { background: #fff; }
     .featured-carousel__btn--prev { left: 12px; }
     .featured-carousel__btn--next { right: 12px; }
-    .featured-carousel__dots {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-      margin-top: 16px;
-    }
-    .featured-carousel__dot {
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: var(--adop-brown, #544541);
-      opacity: 0.25;
-      border: none;
-      padding: 0;
-      cursor: pointer;
-      transition: opacity 0.3s;
-    }
-    .featured-carousel__dot.is-active { opacity: 1; }
   </style>
-
-  <div class="featured-carousel__dots" data-carousel-dots></div>
 
   <script>
     (function(){
       document.querySelectorAll('[data-carousel]').forEach(function(el){
         var track = el.querySelector('.featured-carousel__track');
         if (!track) return;
-        var slides = Array.from(track.querySelectorAll('.featured-carousel__slide'));
-        if (slides.length === 0) return;
+        var slides = track.querySelectorAll('.featured-carousel__slide');
+        if (slides.length < 2) return;
 
-        var current = 0;
-        var total = slides.length;
         var autoTimer;
+        var gap = 30;
 
-        /* build dots */
-        var dotsWrap = el.querySelector('[data-carousel-dots]');
-        slides.forEach(function(_, i){
-          var dot = document.createElement('button');
-          dot.className = 'featured-carousel__dot' + (i === 0 ? ' is-active' : '');
-          dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
-          dot.addEventListener('click', function(){ goTo(i); resetAuto(); });
-          dotsWrap.appendChild(dot);
-        });
-
-        function goTo(idx) {
-          current = ((idx % total) + total) % total;
-          var slide = slides[current];
-          var containerW = el.offsetWidth;
-          var slideW = slide.offsetWidth;
-          var offset = slide.offsetLeft - (containerW / 2) + (slideW / 2);
-          track.style.transform = 'translateX(' + (-offset) + 'px)';
-          slides.forEach(function(s, i){ s.classList.toggle('is-active', i === current); });
-          var dots = dotsWrap.querySelectorAll('.featured-carousel__dot');
-          dots.forEach(function(d, i){ d.classList.toggle('is-active', i === current); });
+        function getSlideW() {
+          return slides[0].offsetWidth + gap;
         }
 
-        function next() { goTo(current + 1); }
-        function prev() { goTo(current - 1); }
+        function advance() {
+          var w = getSlideW();
+          track.classList.add('is-moving');
+          track.style.transform = 'translateX(-' + w + 'px)';
+        }
+
+        function onDone() {
+          track.classList.remove('is-moving');
+          track.style.transform = '';
+          track.appendChild(track.firstElementChild);
+        }
+
+        track.addEventListener('transitionend', onDone);
+
+        function retreat() {
+          var w = getSlideW();
+          track.classList.remove('is-moving');
+          track.insertBefore(track.lastElementChild, track.firstElementChild);
+          track.style.transform = 'translateX(-' + w + 'px)';
+          /* force reflow then animate back */
+          track.offsetHeight;
+          track.classList.add('is-moving');
+          track.style.transform = '';
+        }
 
         function resetAuto() {
           clearInterval(autoTimer);
-          autoTimer = setInterval(next, 4000);
+          autoTimer = setInterval(advance, 4000);
         }
 
-        el.querySelector('[data-carousel-prev]').addEventListener('click', function(){ prev(); resetAuto(); });
-        el.querySelector('[data-carousel-next]').addEventListener('click', function(){ next(); resetAuto(); });
+        el.querySelector('[data-carousel-next]').addEventListener('click', function(){ advance(); resetAuto(); });
+        el.querySelector('[data-carousel-prev]').addEventListener('click', function(){ retreat(); resetAuto(); });
 
-        /* pause on hover */
         el.addEventListener('mouseenter', function(){ clearInterval(autoTimer); });
         el.addEventListener('mouseleave', function(){ resetAuto(); });
 
-        goTo(0);
         resetAuto();
       });
     })();
