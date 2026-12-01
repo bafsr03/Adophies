@@ -704,6 +704,7 @@
       },
       "growing_pretty_main": {
         "type": "growing-pretty",
+        "disabled": true,
         "settings": {
           "eyebrow": "",
           "title": "GROWING PRETTY, ONE SEASON AT A TIME",
