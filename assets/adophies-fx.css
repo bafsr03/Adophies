@@ -199,8 +199,8 @@ img { transition: transform 0.6s var(--ease-soft); }
 }
 .hero-video__overlay {
   position: absolute; inset: 0;
-  background: radial-gradient(ellipse at 30% 40%, rgba(255,245,240,0.18), transparent 55%),
-              linear-gradient(180deg, rgba(84,69,65,0.10) 0%, rgba(84,69,65,0.55) 100%);
+  background: radial-gradient(ellipse at 30% 40%, rgba(84,69,65,0.22), transparent 55%),
+              linear-gradient(180deg, rgba(84,69,65,0.35) 0%, rgba(84,69,65,0.72) 100%);
 }
 .hero-video__content {
   position: relative;
