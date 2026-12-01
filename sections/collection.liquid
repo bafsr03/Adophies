@@ -60,51 +60,114 @@
     .featured-carousel { position: relative; overflow: hidden; }
     .featured-carousel__track {
       display: flex;
-      gap: 20px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-      padding: 4px 0 20px;
+      gap: 30px;
+      transition: transform 0.6s cubic-bezier(0.25, 0.1, 0.25, 1);
+      padding: 10px 0 30px;
     }
-    .featured-carousel__track::-webkit-scrollbar { display: none; }
     .featured-carousel__slide {
-      flex: 0 0 calc((100% - {{ section.settings.grid | minus: 1 | times: 20 }}px) / {{ section.settings.grid }});
-      scroll-snap-align: start;
-      min-width: 180px;
+      flex: 0 0 min(380px, 80vw);
+      transition: opacity 0.4s, transform 0.4s;
+      opacity: 0.4;
+      transform: scale(0.92);
     }
-    @media (max-width: 749px) {
-      .featured-carousel__slide { flex: 0 0 65%; min-width: 220px; }
+    .featured-carousel__slide.is-active {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .featured-carousel__slide .product-card,
+    .featured-carousel__slide .grid-view-item {
+      max-width: 100%;
     }
     .featured-carousel__btn {
       position: absolute;
-      top: 50%;
-      transform: translateY(-60%);
+      top: 45%;
+      transform: translateY(-50%);
       z-index: 3;
       background: rgba(255,255,255,0.92);
       border: 1px solid rgba(0,0,0,0.08);
       border-radius: 50%;
-      width: 40px; height: 40px;
+      width: 44px; height: 44px;
       display: flex; align-items: center; justify-content: center;
       cursor: pointer;
       box-shadow: 0 2px 8px rgba(0,0,0,0.10);
-      transition: opacity 0.2s;
+      transition: background 0.2s;
       color: var(--adop-brown, #544541);
     }
     .featured-carousel__btn:hover { background: #fff; }
-    .featured-carousel__btn--prev { left: 8px; }
-    .featured-carousel__btn--next { right: 8px; }
+    .featured-carousel__btn--prev { left: 12px; }
+    .featured-carousel__btn--next { right: 12px; }
+    .featured-carousel__dots {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .featured-carousel__dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--adop-brown, #544541);
+      opacity: 0.25;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: opacity 0.3s;
+    }
+    .featured-carousel__dot.is-active { opacity: 1; }
   </style>
+
+  <div class="featured-carousel__dots" data-carousel-dots></div>
 
   <script>
     (function(){
       document.querySelectorAll('[data-carousel]').forEach(function(el){
         var track = el.querySelector('.featured-carousel__track');
         if (!track) return;
-        var slideW = function(){ var s = track.querySelector('.featured-carousel__slide'); return s ? s.offsetWidth + 20 : 300; };
-        el.querySelector('[data-carousel-prev]').addEventListener('click', function(){ track.scrollBy({left: -slideW(), behavior:'smooth'}); });
-        el.querySelector('[data-carousel-next]').addEventListener('click', function(){ track.scrollBy({left: slideW(), behavior:'smooth'}); });
+        var slides = Array.from(track.querySelectorAll('.featured-carousel__slide'));
+        if (slides.length === 0) return;
+
+        var current = 0;
+        var total = slides.length;
+        var autoTimer;
+
+        /* build dots */
+        var dotsWrap = el.querySelector('[data-carousel-dots]');
+        slides.forEach(function(_, i){
+          var dot = document.createElement('button');
+          dot.className = 'featured-carousel__dot' + (i === 0 ? ' is-active' : '');
+          dot.setAttribute('aria-label', 'Go to slide ' + (i + 1));
+          dot.addEventListener('click', function(){ goTo(i); resetAuto(); });
+          dotsWrap.appendChild(dot);
+        });
+
+        function goTo(idx) {
+          current = ((idx % total) + total) % total;
+          var slide = slides[current];
+          var containerW = el.offsetWidth;
+          var slideW = slide.offsetWidth;
+          var offset = slide.offsetLeft - (containerW / 2) + (slideW / 2);
+          track.style.transform = 'translateX(' + (-offset) + 'px)';
+          slides.forEach(function(s, i){ s.classList.toggle('is-active', i === current); });
+          var dots = dotsWrap.querySelectorAll('.featured-carousel__dot');
+          dots.forEach(function(d, i){ d.classList.toggle('is-active', i === current); });
+        }
+
+        function next() { goTo(current + 1); }
+        function prev() { goTo(current - 1); }
+
+        function resetAuto() {
+          clearInterval(autoTimer);
+          autoTimer = setInterval(next, 4000);
+        }
+
+        el.querySelector('[data-carousel-prev]').addEventListener('click', function(){ prev(); resetAuto(); });
+        el.querySelector('[data-carousel-next]').addEventListener('click', function(){ next(); resetAuto(); });
+
+        /* pause on hover */
+        el.addEventListener('mouseenter', function(){ clearInterval(autoTimer); });
+        el.addEventListener('mouseleave', function(){ resetAuto(); });
+
+        goTo(0);
+        resetAuto();
       });
     })();
   </script>
