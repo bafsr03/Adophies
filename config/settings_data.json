@@ -690,8 +690,9 @@
         "type": "hero-video",
         "name": "Hero video",
         "settings": {
+          "hero_image": "shopify://shop_images/IMG_7072.jpg",
           "custom_video_url": "",
-          "poster": "shopify://shop_images/IMG_7073.jpg",
+          "poster": "shopify://shop_images/IMG_7072_ab46da4d-d7b7-400c-a989-23c8af0ab081.jpg",
           "eyebrow": "Adophies — est. for the girls",
           "title": "<p>For the girls<br/>who love <em>pretty things</em>.</p>",
           "subtitle": "A boutique in Abilene with four worlds inside: staples, jewelry that shines",
