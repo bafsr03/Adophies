@@ -373,6 +373,7 @@
           "fp_j": {
             "type": "pillar",
             "settings": {
+              "image": "shopify://shop_images/IMG_6786.jpg",
               "fallback_asset": "pillar-baby.jpg",
               "title": "Jewelry",
               "subtitle": "Rings, earrings, bracelets that shine.",
