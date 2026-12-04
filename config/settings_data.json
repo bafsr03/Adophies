@@ -703,6 +703,18 @@
           "spinner_link": ""
         }
       },
+      "video_showcase_main": {
+        "type": "video-showcase",
+        "settings": {
+          "eyebrow": "A film by Adophies",
+          "title": "<p>See what's<br><em>pretty</em> looks like.</p>",
+          "subtitle": "",
+          "video_url": "https://cdn.shopify.com/videos/c/o/v/a206057fd341406296856adff0747b51.mov",
+          "caption": "",
+          "cta_label": "Step inside",
+          "cta_link": "shopify://collections"
+        }
+      },
       "growing_pretty_main": {
         "type": "growing-pretty",
         "disabled": true,
@@ -720,6 +732,7 @@
       "marquee_top",
       "collection_fMCNnX",
       "four_pillars_main",
+      "video_showcase_main",
       "jewelry_teaser_main",
       "editorial_hat",
       "marquee_mid",
