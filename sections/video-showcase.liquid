@@ -1,0 +1,565 @@
+{% comment %}
+  Adophies — Cinematic Video Showcase.
+
+  A floating-cinema presentation for brand videos. The video sits inside a
+  generously padded rounded frame with the brand's warm gradient backdrop.
+
+  Features:
+  - Scroll-triggered reveal (scale + fade)
+  - Frosted-glass control pill (sound + play/pause)
+  - Thin gold progress bar
+  - Film-grain texture overlay
+  - Editorial eyebrow + title above
+  - Responsive: desktop floating frame → mobile edge-to-edge
+
+  Upload the .mov / .mp4 to Shopify Settings → Files, copy the URL,
+  and paste it into the "Video URL" field in the theme customizer.
+{% endcomment %}
+
+<section class="vshowcase vshowcase--{{ section.id }}"
+         data-section-id="{{ section.id }}"
+         data-section-type="video-showcase">
+
+  {%- comment -%} ── Editorial header ── {%- endcomment -%}
+  {%- if section.settings.eyebrow != blank or section.settings.title != blank or section.settings.subtitle != blank -%}
+    <header class="vshowcase__header">
+      {%- if section.settings.eyebrow != blank -%}
+        <span class="vshowcase__eyebrow">{{ section.settings.eyebrow | escape }}</span>
+      {%- endif -%}
+      {%- if section.settings.title != blank -%}
+        {%- assign clean_title = section.settings.title | replace: '</p><p>', '<br>' | replace: '<p>', '' | replace: '</p>', '' -%}
+        <h2 class="vshowcase__title">{{ clean_title }}</h2>
+      {%- endif -%}
+      {%- if section.settings.subtitle != blank -%}
+        <p class="vshowcase__subtitle">{{ section.settings.subtitle }}</p>
+      {%- endif -%}
+    </header>
+  {%- endif -%}
+
+  {%- comment -%} ── Cinema frame ── {%- endcomment -%}
+  <div class="vshowcase__frame" data-vshowcase-frame>
+    <div class="vshowcase__screen">
+
+      {%- assign vs_video = section.settings.video_url -%}
+      {%- if vs_video == blank -%}
+        {%- assign vs_video = 'https://cdn.shopify.com/videos/c/o/v/a206057fd341406296856adff0747b51.mov' -%}
+      {%- endif -%}
+      {%- if vs_video != blank -%}
+        <video class="vshowcase__video"
+               data-vshowcase-video
+               autoplay muted loop playsinline preload="metadata"
+               {% if section.settings.poster %}poster="{{ section.settings.poster | img_url: '1800x' }}"{% endif %}>
+          <source src="{{ vs_video }}" type="video/mp4">
+        </video>
+      {%- else -%}
+        {%- if section.settings.poster -%}
+          <img class="vshowcase__video vshowcase__video--still"
+               src="{{ section.settings.poster | img_url: '1800x' }}"
+               srcset="{{ section.settings.poster | img_url: '1000x' }} 1000w,
+                       {{ section.settings.poster | img_url: '1400x' }} 1400w,
+                       {{ section.settings.poster | img_url: '1800x' }} 1800w"
+               sizes="(min-width: 990px) 80vw, 94vw"
+               alt="{{ section.settings.title | default: shop.name | escape }}"
+               loading="lazy">
+        {%- else -%}
+          <div class="vshowcase__placeholder">
+            <span>Paste a video URL in the theme customizer</span>
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+
+      {%- comment -%} Film grain overlay {%- endcomment -%}
+      <div class="vshowcase__grain"></div>
+
+      {%- comment -%} Warm vignette {%- endcomment -%}
+      <div class="vshowcase__vignette"></div>
+
+      {%- comment -%} Progress bar {%- endcomment -%}
+      <div class="vshowcase__progress">
+        <div class="vshowcase__progress-fill" data-vshowcase-progress></div>
+      </div>
+
+      {%- comment -%} Frosted-glass controls {%- endcomment -%}
+      {%- if vs_video != blank -%}
+        <div class="vshowcase__controls" data-vshowcase-controls>
+          <button class="vshowcase__ctrl" data-vshowcase-playpause aria-label="Play / Pause">
+            <svg class="vshowcase__icon vshowcase__icon--pause" width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="3" y="2" width="3.5" height="12" rx="1" fill="currentColor"/><rect x="9.5" y="2" width="3.5" height="12" rx="1" fill="currentColor"/></svg>
+            <svg class="vshowcase__icon vshowcase__icon--play" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4 2.5v11l9.5-5.5L4 2.5z" fill="currentColor"/></svg>
+          </button>
+          <span class="vshowcase__divider"></span>
+          <button class="vshowcase__ctrl" data-vshowcase-sound aria-label="Sound on / off">
+            <svg class="vshowcase__icon vshowcase__icon--muted" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2L4.5 5.5H2a1 1 0 00-1 1v3a1 1 0 001 1h2.5L8 14V2z" fill="currentColor"/><line x1="11" y1="4" x2="15" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="15" y1="4" x2="11" y2="12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <svg class="vshowcase__icon vshowcase__icon--unmuted" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2L4.5 5.5H2a1 1 0 00-1 1v3a1 1 0 001 1h2.5L8 14V2z" fill="currentColor"/><path d="M11 5.5a3.5 3.5 0 010 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M12.5 3a6.5 6.5 0 010 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- comment -%} ── Caption / CTA beneath ── {%- endcomment -%}
+  {%- if section.settings.caption != blank or section.settings.cta_label != blank -%}
+    <footer class="vshowcase__footer">
+      {%- if section.settings.caption != blank -%}
+        <p class="vshowcase__caption">{{ section.settings.caption }}</p>
+      {%- endif -%}
+      {%- if section.settings.cta_label != blank and section.settings.cta_link != blank -%}
+        <a href="{{ section.settings.cta_link }}" class="vshowcase__cta">
+          {{ section.settings.cta_label | escape }}
+          <span class="vshowcase__cta-arrow">&rarr;</span>
+        </a>
+      {%- endif -%}
+    </footer>
+  {%- endif -%}
+</section>
+
+{%- comment -%} ═══════════════════ STYLES ═══════════════════ {%- endcomment -%}
+<style>
+  /* ── Section wrapper ── */
+  .vshowcase {
+    --vs-gold: var(--adop-gold, #deb071);
+    --vs-brown: var(--adop-brown, #544541);
+    --vs-pink: var(--adop-pink-100, #f5e6df);
+    --vs-cream: #fffaec;
+    --vs-radius: 20px;
+    --vs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    padding: 80px 0 72px;
+    background: linear-gradient(180deg, var(--vs-cream) 0%, var(--color-body, #fff) 100%);
+    overflow: hidden;
+  }
+
+  /* ── Header ── */
+  .vshowcase__header {
+    max-width: 760px;
+    margin: 0 auto 44px;
+    text-align: center;
+    padding: 0 24px;
+  }
+  .vshowcase__eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--vs-gold);
+    margin-bottom: 14px;
+    font-weight: 600;
+  }
+  .vshowcase__title {
+    font-family: var(--font-stack-header);
+    font-size: clamp(26px, 4.5vw, 50px);
+    line-height: 1.1;
+    letter-spacing: -0.015em;
+    color: var(--vs-brown);
+    margin: 0 0 14px;
+    font-weight: 400;
+  }
+  .vshowcase__title em,
+  .vshowcase__title i {
+    font-style: italic;
+    color: var(--vs-gold);
+  }
+  .vshowcase__subtitle {
+    font-size: clamp(14px, 1.3vw, 17px);
+    color: var(--vs-brown);
+    opacity: 0.72;
+    margin: 0;
+    line-height: 1.6;
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* ── Cinema frame ── */
+  .vshowcase__frame {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 clamp(16px, 3vw, 48px);
+
+    /* Scroll-reveal initial state */
+    opacity: 0;
+    transform: scale(0.94) translateY(32px);
+    transition: opacity 0.9s var(--vs-ease),
+                transform 1.1s var(--vs-ease);
+    will-change: opacity, transform;
+  }
+  .vshowcase__frame.is-visible {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+
+  .vshowcase__screen {
+    position: relative;
+    border-radius: var(--vs-radius);
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background: var(--vs-brown);
+    box-shadow:
+      0 4px 16px rgba(84, 69, 65, 0.08),
+      0 24px 64px rgba(84, 69, 65, 0.12),
+      0 0 0 1px rgba(84, 69, 65, 0.06);
+    cursor: pointer;
+  }
+
+  /* ── Video / image ── */
+  .vshowcase__video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.7s var(--vs-ease);
+  }
+  .vshowcase__screen:hover .vshowcase__video {
+    transform: scale(1.02);
+  }
+
+  /* ── Film-grain overlay ── */
+  .vshowcase__grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.035;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 180px 180px;
+    mix-blend-mode: overlay;
+    z-index: 3;
+  }
+
+  /* ── Warm vignette ── */
+  .vshowcase__vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background:
+      radial-gradient(ellipse at center, transparent 55%, rgba(84, 69, 65, 0.18) 100%);
+  }
+
+  /* ── Progress bar ── */
+  .vshowcase__progress {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.15);
+    z-index: 5;
+  }
+  .vshowcase__progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--vs-gold), #f0c88a);
+    border-radius: 0 2px 2px 0;
+    transition: width 0.25s linear;
+  }
+
+  /* ── Frosted-glass controls ── */
+  .vshowcase__controls {
+    position: absolute;
+    bottom: 20px;
+    right: 20px;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 6px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+  }
+  .vshowcase__screen:hover .vshowcase__controls,
+  .vshowcase__controls:focus-within {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  /* Always show controls on touch devices */
+  @media (hover: none) {
+    .vshowcase__controls {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .vshowcase__ctrl {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: none;
+    color: #fff;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: background 0.25s ease;
+    padding: 0;
+  }
+  .vshowcase__ctrl:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+
+  .vshowcase__divider {
+    width: 1px;
+    height: 18px;
+    background: rgba(255, 255, 255, 0.25);
+    margin: 0 2px;
+  }
+
+  .vshowcase__icon { display: block; }
+
+  /* State: playing (default) → show pause, hide play */
+  .vshowcase__icon--play { display: none; }
+  .vshowcase__icon--pause { display: block; }
+  .vshowcase__screen.is-paused .vshowcase__icon--play { display: block; }
+  .vshowcase__screen.is-paused .vshowcase__icon--pause { display: none; }
+
+  /* State: muted (default) → show muted icon, hide unmuted */
+  .vshowcase__icon--unmuted { display: none; }
+  .vshowcase__icon--muted { display: block; }
+  .vshowcase__screen.is-unmuted .vshowcase__icon--unmuted { display: block; }
+  .vshowcase__screen.is-unmuted .vshowcase__icon--muted { display: none; }
+
+  /* ── Placeholder ── */
+  .vshowcase__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: var(--vs-pink);
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.6;
+  }
+
+  /* ── Footer / CTA ── */
+  .vshowcase__footer {
+    max-width: 760px;
+    margin: 36px auto 0;
+    text-align: center;
+    padding: 0 24px;
+  }
+  .vshowcase__caption {
+    font-size: clamp(13px, 1.2vw, 15px);
+    color: var(--vs-brown);
+    opacity: 0.6;
+    margin: 0 0 20px;
+    line-height: 1.6;
+    font-style: italic;
+  }
+  .vshowcase__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 30px;
+    background: var(--vs-gold);
+    color: #fff;
+    border-radius: 999px;
+    font-size: 11px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    font-weight: 600;
+    text-decoration: none;
+    border: 1.5px solid var(--vs-gold);
+    transition: background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  }
+  .vshowcase__cta:hover {
+    background: var(--vs-pink);
+    color: var(--vs-brown);
+    border-color: var(--vs-pink);
+  }
+  .vshowcase__cta-arrow {
+    display: inline-block;
+    transition: transform 0.4s var(--vs-ease);
+  }
+  .vshowcase__cta:hover .vshowcase__cta-arrow {
+    transform: translateX(5px);
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 749px) {
+    .vshowcase {
+      padding: 56px 0 48px;
+    }
+    .vshowcase__header {
+      margin-bottom: 28px;
+    }
+    .vshowcase__frame {
+      padding: 0 12px;
+    }
+    .vshowcase__screen {
+      --vs-radius: 14px;
+      aspect-ratio: 9 / 14;
+    }
+    .vshowcase__controls {
+      bottom: 14px;
+      right: 14px;
+    }
+    .vshowcase__footer {
+      margin-top: 28px;
+    }
+  }
+
+  @media (min-width: 750px) and (max-width: 989px) {
+    .vshowcase__screen {
+      aspect-ratio: 4 / 3;
+    }
+  }
+</style>
+
+{%- comment -%} ═══════════════════ SCRIPT ═══════════════════ {%- endcomment -%}
+<script>
+  (function() {
+    var section = document.querySelector('.vshowcase--{{ section.id }}');
+    if (!section) return;
+
+    var frame = section.querySelector('[data-vshowcase-frame]');
+    var video = section.querySelector('[data-vshowcase-video]');
+    var screen = section.querySelector('.vshowcase__screen');
+    var progress = section.querySelector('[data-vshowcase-progress]');
+    var playBtn = section.querySelector('[data-vshowcase-playpause]');
+    var soundBtn = section.querySelector('[data-vshowcase-sound]');
+
+    /* ── Scroll reveal ── */
+    if ('IntersectionObserver' in window) {
+      var obs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) {
+          if (e.isIntersecting) {
+            frame.classList.add('is-visible');
+            obs.unobserve(frame);
+          }
+        });
+      }, { threshold: 0.15 });
+      obs.observe(frame);
+    } else {
+      frame.classList.add('is-visible');
+    }
+
+    if (!video || !screen) return;
+
+    /* ── Play / Pause ── */
+    if (playBtn) {
+      playBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (video.paused) {
+          video.play();
+          screen.classList.remove('is-paused');
+        } else {
+          video.pause();
+          screen.classList.add('is-paused');
+        }
+      });
+    }
+
+    /* ── Tap screen to toggle play ── */
+    screen.addEventListener('click', function(e) {
+      if (e.target.closest('.vshowcase__controls')) return;
+      if (video.paused) {
+        video.play();
+        screen.classList.remove('is-paused');
+      } else {
+        video.pause();
+        screen.classList.add('is-paused');
+      }
+    });
+
+    /* ── Sound toggle ── */
+    if (soundBtn) {
+      soundBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        video.muted = !video.muted;
+        screen.classList.toggle('is-unmuted', !video.muted);
+      });
+    }
+
+    /* ── Progress bar ── */
+    if (progress) {
+      video.addEventListener('timeupdate', function() {
+        if (video.duration) {
+          var pct = (video.currentTime / video.duration) * 100;
+          progress.style.width = pct + '%';
+        }
+      });
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Video showcase",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow text",
+      "default": "A film by Adophies"
+    },
+    {
+      "type": "richtext",
+      "id": "title",
+      "label": "Title",
+      "default": "<p>For the girls who love<br><em>pretty things</em>.</p>"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtitle"
+    },
+    {
+      "type": "header",
+      "content": "Video"
+    },
+    {
+      "type": "text",
+      "id": "video_url",
+      "label": "Video URL",
+      "info": "Upload your .mov or .mp4 to Settings > Files, then paste the CDN URL here. Leave empty for the default video."
+    },
+    {
+      "type": "image_picker",
+      "id": "poster",
+      "label": "Poster image",
+      "info": "Shown while video loads, or as the main image if no video URL is set."
+    },
+    {
+      "type": "header",
+      "content": "Caption & CTA"
+    },
+    {
+      "type": "text",
+      "id": "caption",
+      "label": "Caption beneath video"
+    },
+    {
+      "type": "text",
+      "id": "cta_label",
+      "label": "Button text"
+    },
+    {
+      "type": "url",
+      "id": "cta_link",
+      "label": "Button link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Video showcase",
+      "category": "Video",
+      "settings": {
+        "eyebrow": "A film by Adophies",
+        "title": "<p>For the girls who love<br><em>pretty things<\/em>.<\/p>"
+      }
+    }
+  ]
+}
+{% endschema %}
