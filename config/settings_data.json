@@ -658,11 +658,18 @@
             "settings": {
               "collection": "new-arrivals"
             }
+          },
+          "collection_aB7kQ2": {
+            "type": "collection",
+            "settings": {
+              "collection": "active-basics"
+            }
           }
         },
         "block_order": [
           "collection_HzEVgz",
-          "collection_rexpx4"
+          "collection_rexpx4",
+          "collection_aB7kQ2"
         ],
         "settings": {
           "display_type": "selected",
